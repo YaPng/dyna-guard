@@ -1,0 +1,55 @@
+package com.dg.config;
+
+import com.dg.ValidationMethodInterceptor;
+import com.dg.core.chain.ValidationChainManager;
+import com.dg.domain.config.ValidationChainConfig;
+import org.springframework.aop.framework.autoproxy.BeanNameAutoProxyCreator;
+import org.springframework.boot.autoconfigure.AutoConfigureAfter;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+/**
+ * 验证流程引擎自动配置
+ *
+ * @author VD
+ * @date 2025/8/3 11:59
+ */
+@Configuration
+@AutoConfigureAfter({ValidationChainPropertyAutoConfiguration.class})
+@ConditionalOnBean(ValidationChainConfig.class)
+public class ValidationChainAutoConfiguration {
+
+    @Bean
+    @ConditionalOnMissingBean
+    public ValidationChainManager validationChainManager(ValidationChainConfig validationChainConfig) {
+        ValidationChainManager manager = ValidationChainManager.getInstance();
+        manager.setConfig(validationChainConfig);
+        return manager;
+    }
+
+    /**
+     * 创建代理
+     *
+     * @param validationChainConfig 验证配置
+     * @return BeanNameAutoProxyCreator
+     */
+    @Bean
+    public BeanNameAutoProxyCreator proxyCreator(ValidationChainConfig validationChainConfig) {
+        BeanNameAutoProxyCreator creator = new BeanNameAutoProxyCreator();
+        creator.setBeanNames(validationChainConfig.getValidationMethodList().toArray(new String[0]));
+        creator.setInterceptorNames("validationMethodInterceptor");
+        return creator;
+    }
+
+    /**
+     * 验证方法拦截器
+     *
+     * @return validationMethodInterceptor
+     */
+    @Bean("validationMethodInterceptor")
+    public ValidationMethodInterceptor validationMethodInterceptor() {
+        return new ValidationMethodInterceptor();
+    }
+}
