@@ -1,6 +1,5 @@
 package com.dg.core.chain;
 
-import com.dg.domain.ValidationChain;
 import com.dg.domain.ValidationContext;
 
 import java.util.Objects;

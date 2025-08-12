@@ -1,8 +1,11 @@
 package com.dg.domain;
 
+import com.dg.core.holder.GlobalBeanContextHolder;
+import com.dg.utils.GlobalBeanContext;
 import com.google.common.collect.Maps;
 
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -17,6 +20,11 @@ public class ValidationContext {
      * 参数
      */
     private final Map<String, Object> parameters = Maps.newHashMap();
+
+    /**
+     * Bean
+     */
+    private GlobalBeanContext globalBeanContext;
 
     /**
      * 获取参数
@@ -61,5 +69,32 @@ public class ValidationContext {
     public void put(String key, Object value) {
         // TODO 需要将对象设置为安全不可变的
         parameters.put(key, value);
+    }
+
+    /**
+     * 转为字符串
+     *
+     * @return 字符串
+     */
+    @Override
+    public String toString() {
+        return "ValidationContext{" +
+                "parameters=" + parameters +
+                '}';
+    }
+
+    public ValidationContext() {
+        GlobalBeanContext beanContext = GlobalBeanContextHolder.getBeanContext();
+        if (Objects.nonNull(beanContext)) {
+            this.globalBeanContext = beanContext;
+        }
+    }
+
+    public GlobalBeanContext getGlobalBeanContext() {
+        return globalBeanContext;
+    }
+
+    public void setGlobalBeanContext(GlobalBeanContext globalBeanContext) {
+        this.globalBeanContext = globalBeanContext;
     }
 }

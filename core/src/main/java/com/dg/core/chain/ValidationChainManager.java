@@ -1,13 +1,16 @@
 package com.dg.core.chain;
 
 import com.dg.core.engine.Validator;
+import com.dg.core.engine.qle.GuardScriptExecutor;
+import com.dg.core.holder.ChainConfigHolder;
+import com.dg.core.holder.ChainFilePathParserHolder;
+import com.dg.core.holder.GlobalBeanContextHolder;
 import com.dg.core.listener.ValidationChainListener;
 import com.dg.core.parser.ValidationChainParser;
-import com.dg.core.parser.path.ChainFilePathParser;
-import com.dg.core.parser.path.ChainFilePathParserHolder;
-import com.dg.domain.ValidationChain;
-import com.dg.domain.config.ChainConfigHolder;
+import com.dg.core.path.ChainFilePathParser;
 import com.dg.domain.config.ValidationChainConfig;
+import com.dg.domain.exception.ValidationChainParserException;
+import com.dg.utils.GlobalBeanContext;
 import com.google.common.collect.Maps;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.collections.MapUtils;
@@ -68,6 +71,11 @@ public class ValidationChainManager {
     private final Map<String, ValidationChainListener> LISTENERS = Maps.newConcurrentMap();
 
     /**
+     * bean容器
+     */
+    private final Map<String, GlobalBeanContext> BEAN_CONTEXTS = Maps.newConcurrentMap();
+
+    /**
      * 加载验证链
      */
     public void loadChain() {
@@ -76,6 +84,11 @@ public class ValidationChainManager {
         // 初始化文件路径解析器
         ChainFilePathParser filePathParser = PATH_PARSERS.get(config.getPathParserName());
         ChainFilePathParserHolder.init(filePathParser);
+        // 初始化qle执行器
+        GuardScriptExecutor.init();
+        // 初始化bean容器
+        GlobalBeanContext globalBeanContext = BEAN_CONTEXTS.get(config.getBeanContextName());
+        GlobalBeanContextHolder.init(globalBeanContext);
 
         // 根据配置获取对应解析器
         config.getParserList().forEach(parserType -> {
@@ -89,16 +102,18 @@ public class ValidationChainManager {
             try {
                 parser.init(config);
             } catch (Exception e) {
-
+                log.error("parser init error type : {} , msg : {}", parserType, e.getMessage(), e);
+                throw new ValidationChainParserException(String.format("parser init error type : %s , msg : %s", parserType, e.getMessage()), e);
             }
 
             // 解析内容，解析流程时并不会方式脚本的执行器，解析完成后一并放入，如果有新的解析器，
             // 不需要关注怎么获取对应的脚本执行器，只需要实现解析流程即可
-            List<ValidationChain> chainList = null;
+            List<ValidationChain> chainList;
             try {
                 chainList = parser.parse(config);
             } catch (Exception e) {
-
+                log.error("parser parse error type : {} , msg : {}", parserType, e.getMessage(), e);
+                throw new ValidationChainParserException(String.format("parser parse error type : %s , msg : %s", parserType, e.getMessage()), e);
             }
 
             // 放入对应的脚本解析器中
@@ -258,5 +273,8 @@ public class ValidationChainManager {
         // 监听器
         ServiceLoader<ValidationChainListener> listenerLoader = ServiceLoader.load(ValidationChainListener.class);
         listenerLoader.forEach(listener -> LISTENERS.put(listener.type().getType(), listener));
+        // bean容器
+        ServiceLoader<GlobalBeanContext> beanContexts = ServiceLoader.load(GlobalBeanContext.class);
+        beanContexts.forEach(beanContext -> BEAN_CONTEXTS.put(beanContext.getBeanContextName(), beanContext));
     }
 }

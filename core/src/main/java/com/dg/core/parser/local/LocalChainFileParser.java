@@ -1,8 +1,8 @@
 package com.dg.core.parser.local;
 
+import com.dg.core.chain.ValidationChain;
+import com.dg.core.holder.ChainFilePathParserHolder;
 import com.dg.core.parser.ValidationChainParser;
-import com.dg.core.parser.path.ChainFilePathParserHolder;
-import com.dg.domain.ValidationChain;
 import com.dg.domain.config.ValidationChainConfig;
 import com.dg.utils.FileUtils;
 import com.google.common.collect.Lists;

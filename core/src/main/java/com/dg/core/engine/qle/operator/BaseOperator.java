@@ -33,7 +33,7 @@ public abstract class BaseOperator extends Operator {
      * @param expectedSize 期望参数个数
      */
     protected void checkParamsSize(Integer size, Integer expectedSize) {
-        if (!size.equals(expectedSize)) {
+        if (size < expectedSize) {
             throw new IllegalArgumentException("参数个数错误，期望" + expectedSize + "个，实际" + size + "个");
         }
     }

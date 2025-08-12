@@ -1,6 +1,6 @@
 package com.dg.parser;
 
-import com.dg.core.parser.path.ChainFilePathParser;
+import com.dg.core.path.ChainFilePathParser;
 import com.dg.utils.FileUtils;
 import com.google.common.collect.Lists;
 import org.springframework.core.io.Resource;

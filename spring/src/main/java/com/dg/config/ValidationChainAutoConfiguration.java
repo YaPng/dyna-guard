@@ -1,5 +1,6 @@
 package com.dg.config;
 
+import com.dg.ValidationChainInit;
 import com.dg.ValidationMethodInterceptor;
 import com.dg.core.chain.ValidationChainManager;
 import com.dg.domain.config.ValidationChainConfig;
@@ -49,7 +50,22 @@ public class ValidationChainAutoConfiguration {
      * @return validationMethodInterceptor
      */
     @Bean("validationMethodInterceptor")
-    public ValidationMethodInterceptor validationMethodInterceptor() {
-        return new ValidationMethodInterceptor();
+    public ValidationMethodInterceptor validationMethodInterceptor(ValidationChainManager validationChainManager) {
+        ValidationMethodInterceptor validationMethodInterceptor = new ValidationMethodInterceptor();
+        validationMethodInterceptor.setValidationChainManager(validationChainManager);
+        return validationMethodInterceptor;
+    }
+
+    /**
+     * 初始化验证流程
+     *
+     * @param validationChainManager 验证流程管理器
+     * @return ValidationChainInit
+     */
+    @Bean
+    public ValidationChainInit validationChainInit(ValidationChainManager validationChainManager) {
+        ValidationChainInit init = new ValidationChainInit();
+        init.setValidationChainManager(validationChainManager);
+        return init;
     }
 }

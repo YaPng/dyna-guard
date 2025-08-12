@@ -3,6 +3,7 @@ package com.dg.core.engine.groovy;
 import com.dg.core.engine.BaseValidator;
 import com.dg.domain.ValidationContext;
 import com.dg.domain.enums.RuleEngineEnum;
+import com.dg.domain.exception.ResultTypeIllegalException;
 import groovy.lang.Binding;
 import groovy.lang.GroovyShell;
 
@@ -30,6 +31,7 @@ public class GroovyValidator extends BaseValidator {
         // 参数传递
         Binding binding = new Binding();
         context.getParameters().forEach(binding::setVariable);
+        binding.setVariable("beanContext", context.getGlobalBeanContext());
 
         // 构建执行器
         GroovyShell shell = new GroovyShell(binding);
@@ -37,7 +39,7 @@ public class GroovyValidator extends BaseValidator {
 
         // 校验返回参数
         if (!(evaluate instanceof Boolean)) {
-            throw new RuntimeException("规则返回值类型错误");
+            throw new ResultTypeIllegalException();
         }
         return (Boolean) evaluate;
     }

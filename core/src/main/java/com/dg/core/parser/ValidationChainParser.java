@@ -1,6 +1,6 @@
 package com.dg.core.parser;
 
-import com.dg.domain.ValidationChain;
+import com.dg.core.chain.ValidationChain;
 import com.dg.domain.config.ValidationChainConfig;
 import com.dg.domain.constants.ParserTypeEnumerable;
 

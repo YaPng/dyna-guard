@@ -1,6 +1,6 @@
 package com.dg.core.parser.local;
 
-import com.dg.domain.ValidationChain;
+import com.dg.core.chain.ValidationChain;
 import com.dg.domain.config.ValidationChainConfig;
 import com.dg.domain.enums.ParserTypeEnum;
 import com.fasterxml.jackson.databind.DeserializationFeature;

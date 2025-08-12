@@ -1,4 +1,4 @@
-package com.dg.core.parser.path;
+package com.dg.core.path;
 
 import com.dg.utils.FileUtils;
 import com.google.common.collect.Lists;

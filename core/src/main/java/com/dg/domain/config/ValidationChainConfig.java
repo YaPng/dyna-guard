@@ -25,6 +25,21 @@ public class ValidationChainConfig {
     private String pathParserName = "local";
 
     /**
+     * bean 容器名称，默认使用SpringBeanContext
+     */
+    private String beanContextName;
+
+    /**
+     * 熔断计数器过期时间，默认10秒
+     */
+    private Long guardExpire = 10L;
+
+    /**
+     * 熔断计数器阈值，默认100
+     */
+    private Long guardThreshold = 100L;
+
+    /**
      * 验证方法列表，如果没有配置，则使用注解判断执行的方法是否需要被执行，可以配置通配符
      */
     private List<String> validationMethodList = Lists.newArrayList();
@@ -90,5 +105,29 @@ public class ValidationChainConfig {
 
     public void setXmlChainDataMap(Map<String, String> xmlChainDataMap) {
         this.xmlChainDataMap = xmlChainDataMap;
+    }
+
+    public String getBeanContextName() {
+        return beanContextName;
+    }
+
+    public void setBeanContextName(String beanContextName) {
+        this.beanContextName = beanContextName;
+    }
+
+    public Long getGuardExpire() {
+        return guardExpire;
+    }
+
+    public void setGuardExpire(Long guardExpire) {
+        this.guardExpire = guardExpire;
+    }
+
+    public Long getGuardThreshold() {
+        return guardThreshold;
+    }
+
+    public void setGuardThreshold(Long guardThreshold) {
+        this.guardThreshold = guardThreshold;
     }
 }

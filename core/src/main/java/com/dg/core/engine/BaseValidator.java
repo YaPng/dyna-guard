@@ -2,6 +2,7 @@ package com.dg.core.engine;
 
 import com.dg.domain.ValidationContext;
 import com.dg.domain.ValidationResult;
+import com.dg.domain.exception.ResultTypeIllegalException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -30,6 +31,8 @@ public abstract class BaseValidator implements Validator {
         try {
             Boolean flag = validate(script, context);
             return flag ? ValidationResult.success() : ValidationResult.fail();
+        } catch (ResultTypeIllegalException e) {
+            throw e;
         } catch (Exception e) {
             log.warn("validate catch exception , script : [{}] , context : [{}]", script, context, e);
             return ValidationResult.fail(e.getMessage(), e);

@@ -1,4 +1,4 @@
-package com.dg.core.parser.path;
+package com.dg.core.path;
 
 import java.util.List;
 

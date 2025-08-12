@@ -1,9 +1,10 @@
 package com.dg.utils;
 
+import com.dg.core.holder.ChainConfigHolder;
 import com.dg.core.parser.sql.ChainSqlDO;
-import com.dg.domain.config.ChainConfigHolder;
 import com.dg.domain.config.ChainSqlConfig;
 import com.dg.domain.enums.ParserTypeEnum;
+import com.dg.domain.exception.ChainSqlExecuteException;
 import com.google.common.collect.Lists;
 
 import java.sql.Connection;
@@ -12,7 +13,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.Date;
 import java.util.List;
-import java.util.Objects;
 import java.util.function.BiFunction;
 
 /**
@@ -168,32 +168,16 @@ public class ChainSqlUtils {
         String username = chainSqlConfig.getUsername();
         // 密码
         String password = chainSqlConfig.getPassword();
-        Connection connection = null;
-        PreparedStatement statement = null;
-        ResultSet resultSet = null;
-        try {
-            connection = DriverManager.getConnection(url, username, password);
-            statement = connection.prepareStatement(sql, ResultSet.TYPE_FORWARD_ONLY, ResultSet.CONCUR_READ_ONLY);
+        try (Connection connection = DriverManager.getConnection(url, username, password)) {
+            PreparedStatement statement = connection.prepareStatement(sql, ResultSet.TYPE_FORWARD_ONLY, ResultSet.CONCUR_READ_ONLY);
 
             // 执行sql
-            resultSet = statement.executeQuery();
+            ResultSet resultSet = statement.executeQuery();
             return function.apply(resultSet, chainSqlConfig);
+        } catch (ChainSqlExecuteException e) {
+            throw e;
         } catch (Exception e) {
-            throw new RuntimeException(e);
-        } finally {
-            try {
-                if (Objects.nonNull(resultSet)) {
-                    resultSet.close();
-                }
-                if (Objects.nonNull(statement)) {
-                    statement.close();
-                }
-                if (Objects.nonNull(connection)) {
-                    connection.close();
-                }
-            } catch (Exception e) {
-
-            }
+            throw new ChainSqlExecuteException("chain sql execute exception : " + e.getMessage(), e);
         }
     }
 
@@ -222,7 +206,7 @@ public class ChainSqlUtils {
             }
             return doList;
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            throw new ChainSqlExecuteException("count select sql execute converter result exception", e);
         }
     }
 }

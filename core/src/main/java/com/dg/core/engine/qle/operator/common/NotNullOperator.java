@@ -1,4 +1,4 @@
-package com.dg.core.engine.qle.operator;
+package com.dg.core.engine.qle.operator.common;
 
 import com.ql.util.express.Operator;
 import org.apache.commons.collections.CollectionUtils;

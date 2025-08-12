@@ -1,8 +1,8 @@
 package com.dg.core.parser.local;
 
-import com.dg.domain.ValidationChain;
+import com.dg.core.chain.ValidationChain;
+import com.dg.core.holder.ChainConfigHolder;
 import com.dg.domain.ValidationNode;
-import com.dg.domain.config.ChainConfigHolder;
 import com.dg.domain.config.ChainXmlConfig;
 import com.dg.domain.config.ValidationChainConfig;
 import com.dg.domain.enums.ParserTypeEnum;

@@ -1,5 +1,7 @@
-package com.dg.domain.config;
+package com.dg.core.holder;
 
+import com.dg.domain.config.ChainDataConfig;
+import com.dg.domain.config.ValidationChainConfig;
 import com.google.common.collect.Maps;
 
 import java.util.Map;

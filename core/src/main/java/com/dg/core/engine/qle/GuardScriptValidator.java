@@ -21,7 +21,7 @@ public class GuardScriptValidator extends BaseValidator {
      */
     @Override
     protected Boolean validate(String script, ValidationContext context) {
-        return null;
+        return GuardScriptExecutor.execute(script, context);
     }
 
     /**

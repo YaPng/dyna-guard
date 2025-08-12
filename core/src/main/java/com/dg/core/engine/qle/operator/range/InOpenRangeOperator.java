@@ -1,5 +1,7 @@
 package com.dg.core.engine.qle.operator.range;
 
+import com.google.common.collect.Range;
+
 /**
  * 在开区间内
  *
@@ -17,7 +19,11 @@ public class InOpenRangeOperator extends BaseRangeOperator {
      */
     @Override
     protected Boolean execute(Object[] list) throws Exception {
-
-        return null;
+        checkParamsSize(list.length, 3);
+        Comparable<?> lower = convertToComparable(list[0]);
+        Comparable<?> up = convertToComparable(list[1]);
+        Comparable<?> target = convertToComparable(list[2]);
+        Range<Comparable<?>> range = Range.open(lower, up);
+        return range.contains(target);
     }
 }

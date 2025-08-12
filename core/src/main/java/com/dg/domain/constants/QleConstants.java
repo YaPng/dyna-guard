@@ -16,5 +16,50 @@ public class QleConstants {
     /**
      * range
      */
-    public static final String RANGE = "Range";
+    public static final String IN_CLOSED_RANGE = "InClosedRange";
+
+    /**
+     * range
+     */
+    public static final String IN_OPEN_RANGE = "InOpenRange";
+
+    /**
+     * range
+     */
+    public static final String IN_OPEN_CLOSED_RANGE = "InOpenClosedRange";
+
+    /**
+     * range
+     */
+    public static final String IN_CLOSED_OPEN_RANGE = "InClosedOpenRange";
+
+    /**
+     * range
+     */
+    public static final String IN_AT_LEAST_RANGE = "InAtLeastRange";
+
+    /**
+     * range
+     */
+    public static final String IN_AT_MOST_RANGE = "InAtMostRange";
+
+    /**
+     * range
+     */
+    public static final String IN_GREATER_THAN_RANGE = "InGreaterThanRange";
+
+    /**
+     * range
+     */
+    public static final String IN_LESS_THAN_RANGE = "InLessThanRange";
+
+    /**
+     * 是否为手机号
+     */
+    public static final String IS_PHONE = "IsPhone";
+
+    /**
+     * 获取bean
+     */
+    public static final String GET_BEAN = "GetBean";
 }

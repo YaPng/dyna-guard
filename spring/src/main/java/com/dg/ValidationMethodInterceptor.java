@@ -2,8 +2,8 @@ package com.dg;
 
 
 import com.dg.core.annotation.DynamicGuard;
+import com.dg.core.chain.ValidationChain;
 import com.dg.core.chain.ValidationChainManager;
-import com.dg.domain.ValidationChain;
 import com.dg.domain.ValidationContext;
 import org.aopalliance.intercept.MethodInterceptor;
 import org.aopalliance.intercept.MethodInvocation;

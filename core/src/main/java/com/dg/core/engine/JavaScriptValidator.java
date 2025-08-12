@@ -3,6 +3,7 @@ package com.dg.core.engine;
 import com.dg.domain.ValidationContext;
 import com.dg.domain.enums.RuleEngineEnum;
 import com.dg.domain.exception.DynamicValidationException;
+import com.dg.domain.exception.ResultTypeIllegalException;
 
 import javax.script.Bindings;
 import javax.script.ScriptEngine;
@@ -38,6 +39,7 @@ public class JavaScriptValidator extends BaseValidator {
             // 创建脚本上下文
             Bindings bindings = engine.createBindings();
             context.getParameters().forEach(bindings::put);
+            bindings.put("beanContext", context.getGlobalBeanContext());
             // 执行 JavaScript 表达式
             result = engine.eval(script, bindings);
         } catch (Exception e) {
@@ -45,7 +47,7 @@ public class JavaScriptValidator extends BaseValidator {
         }
         // 验证结果类型
         if (!(result instanceof Boolean)) {
-            throw new DynamicValidationException("1", "");
+            throw new ResultTypeIllegalException();
         }
         return (Boolean) result;
     }

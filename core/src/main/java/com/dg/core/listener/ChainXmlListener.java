@@ -1,6 +1,6 @@
 package com.dg.core.listener;
 
-import com.dg.domain.config.ChainConfigHolder;
+import com.dg.core.holder.ChainConfigHolder;
 import com.dg.domain.config.ChainXmlConfig;
 import com.dg.domain.config.LocalChainDataConfig;
 import com.dg.domain.constants.ParserTypeEnumerable;

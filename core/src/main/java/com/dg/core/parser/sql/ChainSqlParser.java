@@ -1,13 +1,15 @@
 package com.dg.core.parser.sql;
 
+import com.dg.core.chain.ValidationChain;
+import com.dg.core.holder.ChainConfigHolder;
 import com.dg.core.parser.ValidationChainParser;
-import com.dg.domain.ValidationChain;
-import com.dg.domain.config.ChainConfigHolder;
 import com.dg.domain.config.ChainDataConfig;
 import com.dg.domain.config.ChainSqlConfig;
 import com.dg.domain.config.ValidationChainConfig;
 import com.dg.domain.constants.ParserTypeEnumerable;
 import com.dg.domain.enums.ParserTypeEnum;
+import com.dg.domain.exception.ChainSqlExecuteException;
+import com.dg.domain.exception.ValidationChainParserException;
 import com.dg.utils.BeanMapUtils;
 import com.dg.utils.ChainSqlUtils;
 import com.google.common.collect.Lists;
@@ -42,9 +44,8 @@ public class ChainSqlParser implements ValidationChainParser {
             if (Objects.nonNull(sqlConfig) && StringUtils.isNotBlank(sqlConfig.getDriverClassName())) {
                 Class.forName(sqlConfig.getDriverClassName());
             }
-            // TODO 注册定时任务
         } catch (Exception e) {
-
+            throw new ValidationChainParserException("sql parser init driver exception : " + e.getMessage(), e);
         }
     }
 
@@ -124,7 +125,7 @@ public class ChainSqlParser implements ValidationChainParser {
             }
             return 0L;
         } catch (Exception e) {
-
+            throw new ChainSqlExecuteException("count sql execute converter result exception", e);
         }
     }
 

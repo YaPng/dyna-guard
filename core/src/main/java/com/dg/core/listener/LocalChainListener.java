@@ -1,10 +1,10 @@
 package com.dg.core.listener;
 
+import com.dg.core.chain.ValidationChain;
 import com.dg.core.chain.ValidationChainManager;
+import com.dg.core.holder.ChainFilePathParserHolder;
 import com.dg.core.parser.ValidationChainParser;
-import com.dg.core.parser.path.ChainFilePathParser;
-import com.dg.core.parser.path.ChainFilePathParserHolder;
-import com.dg.domain.ValidationChain;
+import com.dg.core.path.ChainFilePathParser;
 import com.dg.domain.config.LocalChainDataConfig;
 import com.dg.utils.FileUtils;
 import org.apache.commons.collections.CollectionUtils;

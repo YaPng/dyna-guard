@@ -1,10 +1,10 @@
 package com.dg.core.listener;
 
+import com.dg.core.chain.ValidationChain;
 import com.dg.core.chain.ValidationChainManager;
+import com.dg.core.holder.ChainConfigHolder;
 import com.dg.core.parser.sql.ChainSqlDO;
-import com.dg.domain.ValidationChain;
 import com.dg.domain.ValidationNode;
-import com.dg.domain.config.ChainConfigHolder;
 import com.dg.domain.config.ChainSqlConfig;
 import com.dg.domain.constants.ParserTypeEnumerable;
 import com.dg.domain.enums.ParserTypeEnum;
@@ -69,6 +69,26 @@ public class ChainSqlListener implements ValidationChainListener {
                 sqlConfig.getFirstListenerInterval(),
                 sqlConfig.getListenerInterval(),
                 TimeUnit.SECONDS);
+
+        // 将定时任务线程放到jvm关闭钩子中
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            log.info("chain sql scheduled shutdown hook");
+
+            // 优雅关闭流程
+            scheduler.shutdown(); // 拒绝新任务，允许已提交任务完成
+            try {
+                // 等待 5 秒让任务完成，超时则强制关闭
+                if (!scheduler.awaitTermination(5, TimeUnit.SECONDS)) {
+                    List<Runnable> remainingTasks = scheduler.shutdownNow();
+                    log.info("chain sql scheduled shutdown remaining tasks: {}", remainingTasks.size());
+                }
+            } catch (InterruptedException e) {
+                // 等待过程中被中断，强制关闭
+                scheduler.shutdownNow();
+                Thread.currentThread().interrupt(); // 保留中断状态
+            }
+            log.info("chain sql scheduled shutdown complete");
+        }, "ScheduledPool-Shutdown-Hook"));
     }
 
     /**
