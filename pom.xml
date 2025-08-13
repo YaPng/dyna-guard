@@ -11,7 +11,7 @@
 
     <name>Dyna Guard</name>
     <description>A dynamic validation framework supporting multiple script engines</description>
-    <url>https://github.com/yourusername/dyna-guard</url>
+    <url>https://github.com/vdd3/dyna-guard</url>
 
     <licenses>
         <license>
@@ -32,9 +32,9 @@
     </distributionManagement>
 
     <scm>
-        <connection>scm:git:git://github.com/yourusername/dyna-guard.git</connection>
-        <developerConnection>scm:git:ssh://github.com:yourusername/dyna-guard.git</developerConnection>
-        <url>https://github.com/yourusername/dyna-guard/tree/main</url>
+        <connection>scm:git:git://github.com/vdd3/dyna-guard.git</connection>
+        <developerConnection>scm:git:ssh://github.com:vdd3/dyna-guard.git</developerConnection>
+        <url>https://github.com/vdd3/dyna-guard/tree/main</url>
     </scm>
 
     <modules>
