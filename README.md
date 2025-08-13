@@ -23,41 +23,11 @@ dyna-guard/
 
 ### 校验引擎 (Validation Engine)
 
-- [GroovyValidator](file://F:\workspeace\dyna-guard\dyna-guard-core\src\main\java\com\dg\core\engine\groovy\GroovyValidator.java#L15-L55)
-  - Groovy 脚本校验器
-- [JavaScriptValidator](file://F:\workspeace\dyna-guard\dyna-guard-core\src\main\java\com\dg\core\engine\JavaScriptValidator.java#L17-L63)
-  - JavaScript 脚本校验器
-- [PythonValidator](file://F:\workspeace\dyna-guard\dyna-guard-core\src\main\java\com\dg\core\engine\PythonValidator.java#L17-L63)
-  - Python 脚本校验器
-- [GuardScriptValidator](file://F:\workspeace\dyna-guard\dyna-guard-core\src\main\java\com\dg\core\engine\qle\GuardScriptValidator.java#L12-L40)
-  - QLExpress 脚本校验器
-- [SpelValidator](file://F:\workspeace\dyna-guard\dyna-guard-spring-boot-starter\src\main\java\com\dg\engine\SpelValidator.java#L21-L71)
-  - Spring Expression Language 校验器
-
 ### 校验链管理 (Validation Chain)
-
-- [ValidationChain](file://F:\workspeace\dyna-guard\dyna-guard-core\src\main\java\com\dg\core\chain\ValidationChain.java#L24-L211)
-  - 校验链定义
-- [ValidationChainManager](file://F:\workspeace\dyna-guard\dyna-guard-core\src\main\java\com\dg\core\chain\ValidationChainManager.java#L30-L279)
-  - 校验链管理器
-- [ValidationChainListener](file://F:\workspeace\dyna-guard\dyna-guard-core\src\main\java\com\dg\core\listener\ValidationChainListener.java#L10-L23)
-  - 校验链监听器
 
 ### 解析器 (Parser)
 
-- [ChainJsonParser](file://F:\workspeace\dyna-guard\dyna-guard-core\src\main\java\com\dg\core\parser\local\ChainJsonParser.java#L30-L110)
-  - JSON 格式校验链解析器
-- [ChainXmlParser](file://F:\workspeace\dyna-guard\dyna-guard-core\src\main\java\com\dg\core\parser\local\ChainXmlParser.java#L30-L102)
-  - XML 格式校验链解析器
-- [ChainSqlParser](file://F:\workspeace\dyna-guard\dyna-guard-core\src\main\java\com\dg\core\parser\sql\ChainSqlParser.java#L32-L151)
-  - SQL 数据库校验链解析器
-
 ### 熔断器 (Guard)
-
-- [CounterGuard](file://F:\workspeace\dyna-guard\dyna-guard-core\src\main\java\com\dg\core\guard\CounterGuard.java#L10-L57)
-  - 计数器熔断器接口
-- [LocalCounterGuard](file://F:\workspeace\dyna-guard\dyna-guard-core\src\main\java\com\dg\core\guard\LocalCounterGuard.java#L16-L113)
-  - 本地计数器熔断器实现
 
 ## 安装使用
 
@@ -90,7 +60,7 @@ validation:
 ### 使用示例
 
 1.
-在需要校验的方法上添加 [@DynamicGuard](file://F:\workspeace\dyna-guard\dyna-guard-core\src\main\java\com\dg\core\annotation\DynamicGuard.java#L10-L28)
+在需要校验的方法上添加 [@DynamicGuard]
 注解：
 
 ```java
@@ -199,4 +169,4 @@ Dyna-Guard 采用模块化设计，核心模块与 Spring Boot Starter 分离，
 
 ## 联系方式
 
-[待补充联系方式]
+[wd826209152]
