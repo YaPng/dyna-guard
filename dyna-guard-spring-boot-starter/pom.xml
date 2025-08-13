@@ -9,7 +9,7 @@
     </parent>
     <modelVersion>4.0.0</modelVersion>
 
-    <artifactId>spring</artifactId>
+    <artifactId>dyna-guard-spring-boot-starter</artifactId>
 
     <properties>
         <maven.compiler.source>8</maven.compiler.source>
@@ -19,7 +19,7 @@
     <dependencies>
         <dependency>
             <groupId>com.dg</groupId>
-            <artifactId>core</artifactId>
+            <artifactId>dyna-guard-core</artifactId>
         </dependency>
         <dependency>
             <groupId>org.slf4j</groupId>
