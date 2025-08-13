@@ -4,11 +4,10 @@ import com.dg.core.engine.Validator;
 import com.dg.core.guard.CounterGuard;
 import com.dg.core.guard.CounterGuardManager;
 import com.dg.core.guard.LocalCounterGuard;
-import com.dg.core.holder.ChainConfigHolder;
+import com.dg.core.holder.GlobalBeanContextHolder;
 import com.dg.domain.ValidationContext;
 import com.dg.domain.ValidationNode;
 import com.dg.domain.ValidationResult;
-import com.dg.domain.config.ValidationChainConfig;
 import com.dg.domain.enums.ValidationErrorEnum;
 import com.dg.domain.exception.ValidationFailedException;
 import org.slf4j.Logger;
@@ -44,6 +43,16 @@ public class ValidationChain {
      * 节点列表
      */
     private List<ValidationNode> nodes;
+
+    /**
+     * 熔断计数器过期时间，默认10秒
+     */
+    private Long guardExpire = 10L;
+
+    /**
+     * 熔断计数器阈值，默认100
+     */
+    private Long guardThreshold = 100L;
 
     /**
      * 执行验证链
@@ -84,51 +93,16 @@ public class ValidationChain {
      * @param context 上下文
      */
     public void executeGuard(ValidationContext context) {
-        log.info("validation chain guard start : [{}=={}] , context : [{}]", group, chainId, context);
-        CounterGuardManager guardManager = CounterGuardManager.getInstance();
-        CounterGuard guard = guardManager.getGuard(this.chainId);
-        if (Objects.isNull(guard)) {
-            guard = new LocalCounterGuard(this.chainId);
-            guardManager.register(this.chainId, guard);
-        }
-        ValidationResult finalResult = ValidationResult.success();
-        for (ValidationNode node : this.nodes) {
-            String script = node.getScript();
-            // 执行验证
-            Validator validator = node.getValidator();
-            if (Objects.isNull(validator)) {
-                log.warn("validator is null , language : {}", node.getLanguage());
-                continue;
-            }
-            ValidationResult result = validator.execute(script, context);
-            if (!result.getSuccess()) {
-                // 如果快速失败则抛出异常
-                if (node.getFastFail()) {
-                    finalResult = result;
-                    break;
+        ValidationResult result = executeGuardResult(context);
 
-                } else {
-                    // 否则打印日志
-                    log.info("validation fail but skip");
-                }
+        if (!result.getSuccess()) {
+            if (result.getException()) {
+                throw new ValidationFailedException(ValidationErrorEnum.SCRIPT_EXECUTE_ERROR, result.getThrowable());
+            } else {
+                throw new ValidationFailedException(ValidationErrorEnum.FAIL.getErrorCode(), result.getMessage());
             }
         }
 
-        if (!finalResult.getSuccess()) {
-            // 自增并且判断是否超过阈值
-            ValidationChainConfig config = ChainConfigHolder.getConfig();
-            guard.increment(chainId);
-            if (guard.isExceedThreshold(this.chainId, config.getGuardThreshold())) {
-                guard.rollback(this.chainId);
-            }
-        }
-
-        // 需要判断是否是因为执行异常导致的验证失败
-        if (finalResult.getException()) {
-            throw new ValidationFailedException(ValidationErrorEnum.SCRIPT_EXECUTE_ERROR, finalResult.getThrowable());
-        } else {
-            throw new ValidationFailedException(ValidationErrorEnum.FAIL.getErrorCode(), finalResult.getMessage());
-        }
     }
 
     /**
@@ -167,45 +141,33 @@ public class ValidationChain {
      * @param context 上下文
      */
     public ValidationResult executeGuardResult(ValidationContext context) {
-        log.info("validation chain guard start : [{}=={}] , context : [{}]", group, chainId, context);
-        CounterGuardManager guardManager = CounterGuardManager.getInstance();
+        CounterGuardManager guardManager = GlobalBeanContextHolder.getCounterGuardManager();
         CounterGuard guard = guardManager.getGuard(this.chainId);
         if (Objects.isNull(guard)) {
-            guard = new LocalCounterGuard(this.chainId);
+            log.info("guard is null , register local guard : [{}]", this.chainId);
+            guard = new LocalCounterGuard(this.chainId, this.guardExpire);
             guardManager.register(this.chainId, guard);
-        }
-        ValidationResult finalResult = ValidationResult.success();
-        for (ValidationNode node : this.nodes) {
-            String script = node.getScript();
-            // 执行验证
-            Validator validator = node.getValidator();
-            if (Objects.isNull(validator)) {
-                log.warn("validator is null , language : {}", node.getLanguage());
-                continue;
-            }
-            ValidationResult result = validator.execute(script, context);
-            if (!result.getSuccess()) {
-                // 如果快速失败则抛出异常
-                if (node.getFastFail()) {
-                    finalResult = result;
-                    break;
-                } else {
-                    // 否则打印日志
-                    log.info("validation fail but skip");
-                }
+        } else {
+            // 如果触发熔断直接返回失败结果
+            if (guard.isExceedThreshold(this.chainId, this.guardThreshold)) {
+                log.info("guard exceed threshold : [{}=={}]", this.chainId, this.guardThreshold);
+                guard.rollback(this.chainId);
+                return ValidationResult.fail(String.format("%s guard exceed threshold", this.chainId));
             }
         }
 
-        if (!finalResult.getSuccess()) {
+        ValidationResult result = executeResult(context);
+
+        if (!result.getSuccess()) {
             // 自增并且判断是否超过阈值
-            ValidationChainConfig config = ChainConfigHolder.getConfig();
             guard.increment(chainId);
-            if (guard.isExceedThreshold(this.chainId, config.getGuardThreshold())) {
+            if (guard.isExceedThreshold(this.chainId, this.guardThreshold)) {
+                log.info("guard exceed threshold : [{}=={}]", this.chainId, this.guardThreshold);
                 guard.rollback(this.chainId);
             }
         }
 
-        return finalResult;
+        return result;
     }
 
     public String getGroup() {
@@ -230,5 +192,21 @@ public class ValidationChain {
 
     public void setNodes(List<ValidationNode> nodes) {
         this.nodes = nodes;
+    }
+
+    public Long getGuardExpire() {
+        return guardExpire;
+    }
+
+    public void setGuardExpire(Long guardExpire) {
+        this.guardExpire = guardExpire;
+    }
+
+    public Long getGuardThreshold() {
+        return guardThreshold;
+    }
+
+    public void setGuardThreshold(Long guardThreshold) {
+        this.guardThreshold = guardThreshold;
     }
 }

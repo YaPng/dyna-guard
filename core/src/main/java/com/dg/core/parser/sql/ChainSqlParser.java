@@ -13,6 +13,7 @@ import com.dg.domain.exception.ValidationChainParserException;
 import com.dg.utils.BeanMapUtils;
 import com.dg.utils.ChainSqlUtils;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import org.apache.commons.lang3.StringUtils;
 
 import java.sql.ResultSet;
@@ -20,6 +21,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
@@ -37,7 +39,11 @@ public class ChainSqlParser implements ValidationChainParser {
      */
     @Override
     public void init(ValidationChainConfig config) {
-        ChainSqlConfig sqlConfig = BeanMapUtils.map2Bean(config.getSqlChainDataMap(), ChainSqlConfig.class);
+        Map<String, Function<String, Object>> converterMap = Maps.newHashMap();
+        ChainDataConfig.fieldConsumer()
+                .andThen(ChainSqlConfig.fieldConsumer())
+                .accept(converterMap);
+        ChainSqlConfig sqlConfig = BeanMapUtils.map2Bean(config.getSqlChainDataMap(), converterMap, ChainSqlConfig.class);
         ChainConfigHolder.registerDataConfig(type().getType(), sqlConfig);
         try {
             // 驱动初始化
@@ -90,6 +96,10 @@ public class ChainSqlParser implements ValidationChainParser {
             ValidationChain chain = new ValidationChain();
             chain.setGroup(type().getType());
             chain.setChainId(chainId);
+            chainSqlDOList.stream().findFirst().ifPresent(source -> {
+                chain.setGuardExpire(source.getGuardExpire());
+                chain.setGuardThreshold(source.getGuardThreshold());
+            });
             chain.setNodes(chainSqlDOList.stream()
                     .sorted(Comparator.comparingInt(ChainSqlDO::getOrder))
                     .map(ChainSqlDO::converter2node)

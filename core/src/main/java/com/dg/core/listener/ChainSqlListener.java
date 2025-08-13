@@ -3,6 +3,7 @@ package com.dg.core.listener;
 import com.dg.core.chain.ValidationChain;
 import com.dg.core.chain.ValidationChainManager;
 import com.dg.core.holder.ChainConfigHolder;
+import com.dg.core.holder.GlobalBeanContextHolder;
 import com.dg.core.parser.sql.ChainSqlDO;
 import com.dg.domain.ValidationNode;
 import com.dg.domain.config.ChainSqlConfig;
@@ -44,6 +45,10 @@ public class ChainSqlListener implements ValidationChainListener {
     @Override
     public void register() {
         ChainSqlConfig sqlConfig = (ChainSqlConfig) ChainConfigHolder.getDataConfig(ParserTypeEnum.SQL.getType());
+        if (!sqlConfig.getEnableListener()) {
+            log.info("chain sql listener not enabled");
+            return;
+        }
 
         // 核心线程数量
         Long corePoolSize = sqlConfig.getCorePoolSize();
@@ -74,8 +79,8 @@ public class ChainSqlListener implements ValidationChainListener {
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             log.info("chain sql scheduled shutdown hook");
 
-            // 优雅关闭流程
-            scheduler.shutdown(); // 拒绝新任务，允许已提交任务完成
+            // 拒绝新任务，允许已提交任务完成
+            scheduler.shutdown();
             try {
                 // 等待 5 秒让任务完成，超时则强制关闭
                 if (!scheduler.awaitTermination(5, TimeUnit.SECONDS)) {
@@ -88,7 +93,7 @@ public class ChainSqlListener implements ValidationChainListener {
                 Thread.currentThread().interrupt(); // 保留中断状态
             }
             log.info("chain sql scheduled shutdown complete");
-        }, "ScheduledPool-Shutdown-Hook"));
+        }, "scheduled-pool-validation chain sql listener-Shutdown-Hook"));
     }
 
     /**
@@ -111,7 +116,7 @@ public class ChainSqlListener implements ValidationChainListener {
         String sql2 = ChainSqlUtils.genSelectByChainIdSql(sqlConfig, chainIdList);
         List<ChainSqlDO> allChainList = ChainSqlUtils.executeSql(sqlConfig, sql2, ChainSqlUtils::executeSelectSql);
 
-        ValidationChainManager chainManager = ValidationChainManager.getInstance();
+        ValidationChainManager chainManager = GlobalBeanContextHolder.getChainManager();
         // 需要删除的chainId集合
         List<String> removeChainIdList = Lists.newArrayList();
         // 需要更新的chainId map
@@ -126,6 +131,10 @@ public class ChainSqlListener implements ValidationChainListener {
                 ValidationChain chain = new ValidationChain();
                 chain.setGroup(type().getType());
                 chain.setChainId(chainId);
+                doList.stream().findFirst().ifPresent(source -> {
+                    chain.setGuardExpire(source.getGuardExpire());
+                    chain.setGuardThreshold(source.getGuardThreshold());
+                });
                 List<ValidationNode> nodeList = doList.stream()
                         .filter(source -> !source.getDeleted())
                         .sorted(Comparator.comparingInt(ChainSqlDO::getOrder))

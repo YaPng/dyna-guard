@@ -149,7 +149,9 @@ public class ChainSqlUtils {
                 sqlConfig.getUpdateTimeField(),
                 sqlConfig.getOrderField(),
                 sqlConfig.getMessageField(),
-                sqlConfig.getFastFailField());
+                sqlConfig.getFastFailField(),
+                sqlConfig.getGuardExpireField(),
+                sqlConfig.getGuardThresholdField());
     }
 
     /**
@@ -202,6 +204,8 @@ public class ChainSqlUtils {
                 chainSqlDO.setOrder(resultSet.getInt(chainSqlConfig.getOrderField()));
                 chainSqlDO.setMessage(resultSet.getString(chainSqlConfig.getMessageField()));
                 chainSqlDO.setFastFail(resultSet.getBoolean(chainSqlConfig.getFastFailField()));
+                chainSqlDO.setGuardExpire(resultSet.getLong(chainSqlConfig.getGuardExpireField()));
+                chainSqlDO.setGuardThreshold(resultSet.getLong(chainSqlConfig.getGuardThresholdField()));
                 doList.add(chainSqlDO);
             }
             return doList;

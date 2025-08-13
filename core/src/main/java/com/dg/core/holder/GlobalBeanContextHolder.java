@@ -1,5 +1,7 @@
 package com.dg.core.holder;
 
+import com.dg.core.chain.ValidationChainManager;
+import com.dg.core.guard.CounterGuardManager;
 import com.dg.utils.GlobalBeanContext;
 
 /**
@@ -20,7 +22,6 @@ public class GlobalBeanContextHolder {
      */
     private GlobalBeanContext beanContext;
 
-
     /**
      * 初始化
      *
@@ -35,6 +36,24 @@ public class GlobalBeanContextHolder {
             }
         }
         INSTANCE.beanContext = beanContext;
+    }
+
+    /**
+     * 获取链路管理器
+     *
+     * @return 链路管理器
+     */
+    public static ValidationChainManager getChainManager() {
+        return INSTANCE.beanContext.getChainManager();
+    }
+
+    /**
+     * 获取计数器管理器
+     *
+     * @return 计数器管理器
+     */
+    public static CounterGuardManager getCounterGuardManager() {
+        return INSTANCE.beanContext.getCounterGuardManager();
     }
 
     public static GlobalBeanContext getBeanContext() {

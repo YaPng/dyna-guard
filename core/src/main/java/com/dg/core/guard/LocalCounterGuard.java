@@ -1,7 +1,6 @@
 package com.dg.core.guard;
 
-import com.dg.core.holder.ChainConfigHolder;
-import com.dg.domain.config.ValidationChainConfig;
+import com.dg.domain.exception.GuardException;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 
@@ -31,11 +30,10 @@ public class LocalCounterGuard implements CounterGuard {
      *
      * @param chainId 链路ID
      */
-    public LocalCounterGuard(String chainId) {
-        ValidationChainConfig config = ChainConfigHolder.getConfig();
+    public LocalCounterGuard(String chainId, Long guardExpire) {
         this.counterCache = CacheBuilder.newBuilder()
                 .maximumSize(1)
-                .expireAfterWrite(config.getGuardExpire(), TimeUnit.SECONDS)
+                .expireAfterWrite(guardExpire, TimeUnit.SECONDS)
                 .build();
         this.counterCache.put(chainId, new AtomicLong(0L));
     }
@@ -111,6 +109,6 @@ public class LocalCounterGuard implements CounterGuard {
      */
     @Override
     public void rollback(String chainId) {
-        throw new RuntimeException("rollback not support");
+        throw new GuardException("rollback not support");
     }
 }

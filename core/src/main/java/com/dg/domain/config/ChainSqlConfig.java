@@ -1,12 +1,18 @@
 package com.dg.domain.config;
 
+import org.apache.commons.lang3.StringUtils;
+
+import java.util.Map;
+import java.util.function.Consumer;
+import java.util.function.Function;
+
 /**
  * 流程sql配置
  *
  * @author VD
  * @date 2025/8/5 21:04
  */
-public class ChainSqlConfig implements ChainDataConfig {
+public class ChainSqlConfig extends ChainDataConfig {
 
     /**
      * 连接地址
@@ -97,6 +103,44 @@ public class ChainSqlConfig implements ChainDataConfig {
      * 脚本字段
      */
     private String scriptField = "script";
+
+    /**
+     * 熔断计数器过期时间
+     */
+    private String guardExpireField = "guard_expire";
+
+    /**
+     * 熔断计数器阈值，默认100
+     */
+    private String guardThresholdField = "guard_threshold";
+
+    /**
+     * 字段转换器
+     *
+     * @return 字段转换器
+     */
+    public static Consumer<Map<String, Function<String, Object>>> fieldConsumer() {
+        return map -> {
+            map.put("corePoolSize", source -> {
+                if (StringUtils.isNotBlank(source)) {
+                    return Long.parseLong(source);
+                }
+                return 1L;
+            });
+            map.put("listenerInterval", source -> {
+                if (StringUtils.isNotBlank(source)) {
+                    return Long.parseLong(source);
+                }
+                return 5L * 60L;
+            });
+            map.put("firstListenerInterval", source -> {
+                if (StringUtils.isNotBlank(source)) {
+                    return Long.parseLong(source);
+                }
+                return 2L * 60L;
+            });
+        };
+    }
 
     public String getUrl() {
         return url;
@@ -240,5 +284,21 @@ public class ChainSqlConfig implements ChainDataConfig {
 
     public void setListenerInterval(Long listenerInterval) {
         this.listenerInterval = listenerInterval;
+    }
+
+    public String getGuardExpireField() {
+        return guardExpireField;
+    }
+
+    public void setGuardExpireField(String guardExpireField) {
+        this.guardExpireField = guardExpireField;
+    }
+
+    public String getGuardThresholdField() {
+        return guardThresholdField;
+    }
+
+    public void setGuardThresholdField(String guardThresholdField) {
+        this.guardThresholdField = guardThresholdField;
     }
 }

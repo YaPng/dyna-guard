@@ -1,7 +1,13 @@
 package com.dg.domain.config;
 
+import com.google.common.collect.Lists;
+import org.apache.commons.lang3.StringUtils;
+
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
  * 本地流程数据配置
@@ -9,12 +15,7 @@ import java.util.concurrent.TimeUnit;
  * @author VD
  * @date 2025/8/10 15:34
  */
-public class LocalChainDataConfig implements ChainDataConfig {
-
-    /**
-     * 是否启用监听
-     */
-    private Boolean enableListener = true;
+public abstract class LocalChainDataConfig extends ChainDataConfig {
 
     /**
      * 监听文件
@@ -26,12 +27,32 @@ public class LocalChainDataConfig implements ChainDataConfig {
      */
     private Long listenerInterval = TimeUnit.MILLISECONDS.toMillis(5);
 
-    public Boolean getEnableListener() {
-        return enableListener;
-    }
-
-    public void setEnableListener(Boolean enableListener) {
-        this.enableListener = enableListener;
+    /**
+     * 字段转换器
+     *
+     * @return 字段转换器
+     */
+    public static Consumer<Map<String, Function<String, Object>>> fieldConsumer() {
+        return map -> {
+            map.put("enableListener", source -> {
+                if (StringUtils.isNotBlank(source)) {
+                    return Boolean.parseBoolean(source);
+                }
+                return true;
+            });
+            map.put("listenerFileList", source -> {
+                if (StringUtils.isNotBlank(source)) {
+                    return Lists.newArrayList(source.split(","));
+                }
+                return Lists.newArrayList();
+            });
+            map.put("listenerInterval", source -> {
+                if (StringUtils.isNotBlank(source)) {
+                    return TimeUnit.MILLISECONDS.toMillis(Long.parseLong(source));
+                }
+                return TimeUnit.MILLISECONDS.toMillis(5);
+            });
+        };
     }
 
     public List<String> getListenerFileList() {

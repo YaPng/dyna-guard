@@ -1,5 +1,8 @@
 package com.dg;
 
+import com.dg.core.chain.ValidationChainManager;
+import com.dg.core.guard.CounterGuardManager;
+import com.dg.domain.enums.FreeMarkTypeEnum;
 import com.dg.utils.GlobalBeanContext;
 import org.springframework.context.ApplicationContext;
 
@@ -49,13 +52,43 @@ public class SpringBeanContext implements GlobalBeanContext {
     }
 
     /**
+     * 获取bean容器
+     *
+     * @return bean容器
+     */
+    @Override
+    public Object getBeanManager() {
+        return applicationContext;
+    }
+
+    /**
+     * 获取ValidationChainManager
+     *
+     * @return ValidationChainManager
+     */
+    @Override
+    public ValidationChainManager getChainManager() {
+        return (ValidationChainManager) applicationContext.getBean("validationChainManager");
+    }
+
+    /**
+     * 获取CounterGuardManager
+     *
+     * @return CounterGuardManager
+     */
+    @Override
+    public CounterGuardManager getCounterGuardManager() {
+        return (CounterGuardManager) applicationContext.getBean("counterGuardManager");
+    }
+
+    /**
      * 获取bean容器名称
      *
      * @return bean容器名称
      */
     @Override
     public String getBeanContextName() {
-        return "spring";
+        return FreeMarkTypeEnum.SPRING.getType();
     }
 
     public ApplicationContext getApplicationContext() {

@@ -1,13 +1,26 @@
 package com.dg.core.parser.local;
 
 import com.dg.core.chain.ValidationChain;
+import com.dg.core.holder.ChainConfigHolder;
+import com.dg.domain.ValidationNode;
+import com.dg.domain.config.ChainDataConfig;
+import com.dg.domain.config.ChainJsonConfig;
+import com.dg.domain.config.LocalChainDataConfig;
 import com.dg.domain.config.ValidationChainConfig;
 import com.dg.domain.enums.ParserTypeEnum;
+import com.dg.domain.exception.ValidationChainParserException;
+import com.dg.utils.BeanMapUtils;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * json文件解析器
@@ -17,10 +30,14 @@ import java.util.List;
  */
 public class ChainJsonParser extends LocalChainFileParser {
 
-    private final static ObjectMapper objectMapper = new ObjectMapper();
+    /**
+     * objectMapper
+     */
+    private final static ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     static {
-        objectMapper.enable(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY);
+        // 忽略重复key
+        OBJECT_MAPPER.enable(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY);
     }
 
     /**
@@ -30,18 +47,13 @@ public class ChainJsonParser extends LocalChainFileParser {
      */
     @Override
     public void init(ValidationChainConfig config) {
-
-    }
-
-    /**
-     * 解析
-     *
-     * @param config 配置
-     * @return 验证链
-     */
-    @Override
-    public List<ValidationChain> parse(ValidationChainConfig config) {
-
+        // 需要对监听文件路径进行分割
+        Map<String, Function<String, Object>> converterMap = Maps.newHashMap();
+        ChainDataConfig.fieldConsumer()
+                .andThen(LocalChainDataConfig.fieldConsumer())
+                .accept(converterMap);
+        ChainJsonConfig chainJsonConfig = BeanMapUtils.map2Bean(config.getJsonChainDataMap(), converterMap, ChainJsonConfig.class);
+        ChainConfigHolder.registerDataConfig(type().getType(), chainJsonConfig);
     }
 
     /**
@@ -52,25 +64,39 @@ public class ChainJsonParser extends LocalChainFileParser {
      */
     @Override
     protected List<ValidationChain> parseFile(List<String> fileInfoList) {
+        ChainJsonConfig config = (ChainJsonConfig) ChainConfigHolder.getDataConfig(type().getType());
 
-        for (String fileInfo : fileInfoList) {
-            JsonNode jsonNode = objectMapper.readTree(fileInfo);
-            jsonNode.iterator().forEachRemaining(jsonNodeElement -> {
-                jsonNodeElement.get("").elements()
-                // 获取验证链id
-                String chainId = jsonNodeElement.get(chainIdField).asText();
-                // 获取验证链名称
-                String chainName = jsonNodeElement.get(chainNameField).asText();
-                // 获取验证链描述
-                String chainDesc = jsonNodeElement.get(chainDescField).asText();
-                // 获取验证链语言
-                String chainLanguage = jsonNodeElement.get(chainLanguageField).asText();
-                // 获取验证链执行顺序
-            })
+        List<ValidationChain> resultList = Lists.newArrayList();
+        try {
+            for (String fileInfo : fileInfoList) {
+                JsonNode jsonNode = OBJECT_MAPPER.readTree(fileInfo);
+                jsonNode.iterator().forEachRemaining(jsonNodeElement -> {
+                    ValidationChain chain = new ValidationChain();
+                    chain.setChainId(jsonNodeElement.get(config.getChainIdField()).asText());
+                    chain.setGroup(type().getType());
+                    chain.setGuardExpire(jsonNodeElement.get(config.getGuardExpireField()).asLong());
+                    chain.setGuardThreshold(jsonNodeElement.get(config.getGuardThresholdField()).asLong());
+                    List<ValidationNode> nodeList = Lists.newArrayList();
+
+                    jsonNodeElement.get(config.getNodeField()).elements().forEachRemaining(element -> {
+                        ValidationNode node = new ValidationNode();
+                        node.setScript(element.get(config.getScriptField()).asText());
+                        node.setLanguage(element.get(config.getLanguageField()).asText());
+                        node.setOrder(element.get(config.getOrderField()).asInt());
+                        node.setMessage(element.get(config.getMessageField()).asText());
+                        node.setFastFail(element.get(config.getFastFailField()).asBoolean());
+                        nodeList.add(node);
+                    });
+
+                    chain.setNodes(nodeList.stream().sorted(Comparator.comparing(ValidationNode::getOrder)).collect(Collectors.toList()));
+                    resultList.add(chain);
+                });
+            }
+        } catch (Exception e) {
+            throw new ValidationChainParserException("json parser exception : " + e.getMessage(), e);
         }
 
-
-        return null;
+        return resultList;
     }
 
     /**
@@ -82,6 +108,4 @@ public class ChainJsonParser extends LocalChainFileParser {
     public ParserTypeEnum type() {
         return ParserTypeEnum.JSON;
     }
-
-
 }

@@ -33,6 +33,11 @@ public class ValidationChainInit implements ApplicationListener<ContextRefreshed
     private ValidationChainManager validationChainManager;
 
     /**
+     * 熔断器管理器
+     */
+    private CounterGuardManager counterGuardManager;
+
+    /**
      * Handle an application event.
      *
      * @param event the event to respond to
@@ -42,19 +47,18 @@ public class ValidationChainInit implements ApplicationListener<ContextRefreshed
         ApplicationContext applicationContext = event.getApplicationContext();
         log.info("validation chain load chain start");
 
-        // 加载流程
-        validationChainManager.loadChain();
-
         // 将applicationContext放入全局bean容器中
         GlobalBeanContext beanContext = GlobalBeanContextHolder.getBeanContext();
         beanContext.registerBeanManager(applicationContext);
 
+        // 加载流程
+        validationChainManager.loadChain();
+
         // 将计数熔断器注册熔断器管理器中
-        CounterGuardManager guardManager = CounterGuardManager.getInstance();
         Map<String, CounterGuard> beans = applicationContext.getBeansOfType(CounterGuard.class);
         beans.forEach((k, v) -> {
             List<String> chainIdList = v.chainId();
-            chainIdList.forEach(chainId -> guardManager.register(chainId, v));
+            chainIdList.forEach(chainId -> counterGuardManager.register(chainId, v));
         });
 
         log.info("validation chain load chain end");
@@ -67,5 +71,14 @@ public class ValidationChainInit implements ApplicationListener<ContextRefreshed
      */
     public void setValidationChainManager(ValidationChainManager validationChainManager) {
         this.validationChainManager = validationChainManager;
+    }
+
+    /**
+     * 注入熔断器管理器
+     *
+     * @param counterGuardManager 熔断器管理器
+     */
+    public void setCounterGuardManager(CounterGuardManager counterGuardManager) {
+        this.counterGuardManager = counterGuardManager;
     }
 }

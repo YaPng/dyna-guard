@@ -3,6 +3,7 @@ package com.dg.core.listener;
 import com.dg.core.chain.ValidationChain;
 import com.dg.core.chain.ValidationChainManager;
 import com.dg.core.holder.ChainFilePathParserHolder;
+import com.dg.core.holder.GlobalBeanContextHolder;
 import com.dg.core.parser.ValidationChainParser;
 import com.dg.core.path.ChainFilePathParser;
 import com.dg.domain.config.LocalChainDataConfig;
@@ -40,7 +41,7 @@ public abstract class LocalChainListener implements ValidationChainListener {
      */
     @Override
     public void register() {
-        ValidationChainManager chainManager = ValidationChainManager.getInstance();
+        ValidationChainManager chainManager = GlobalBeanContextHolder.getChainManager();
         LocalChainDataConfig config = getConfig();
         final String type = type().getType();
         if (!config.getEnableListener()) {

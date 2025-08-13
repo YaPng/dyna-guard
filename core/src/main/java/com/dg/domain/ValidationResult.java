@@ -70,6 +70,16 @@ public class ValidationResult {
         return new ValidationResult(false, message, true, throwable);
     }
 
+    /**
+     * 失败
+     *
+     * @param message 错误信息
+     * @return 验证结果
+     */
+    public static ValidationResult fail(String message) {
+        return new ValidationResult(false, message, true, null);
+    }
+
     public Boolean getSuccess() {
         return success;
     }

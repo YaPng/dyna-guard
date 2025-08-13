@@ -7,6 +7,7 @@ import com.dg.core.engine.qle.operator.range.*;
 import com.dg.domain.ValidationContext;
 import com.dg.domain.constants.QleConstants;
 import com.dg.domain.exception.ResultTypeIllegalException;
+import com.dg.domain.exception.ValidationChainEngineException;
 import com.ql.util.express.DefaultContext;
 import com.ql.util.express.ExpressRunner;
 
@@ -58,10 +59,10 @@ public class GuardScriptExecutor {
                 throw new ResultTypeIllegalException();
             }
             return (Boolean) result;
-        } catch (ResultTypeIllegalException e) {
+        } catch (ResultTypeIllegalException | ValidationChainEngineException e) {
             throw e;
         } catch (Exception e) {
-
+            throw new ValidationChainEngineException("qle execute exception : " + e.getMessage(), e);
         }
     }
 

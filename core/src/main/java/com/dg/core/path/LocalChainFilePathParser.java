@@ -1,5 +1,6 @@
 package com.dg.core.path;
 
+import com.dg.domain.enums.FreeMarkTypeEnum;
 import com.dg.utils.FileUtils;
 import com.google.common.collect.Lists;
 
@@ -56,6 +57,6 @@ public class LocalChainFilePathParser implements ChainFilePathParser {
      */
     @Override
     public String getParserName() {
-        return "local";
+        return FreeMarkTypeEnum.LOCAL.getType();
     }
 }

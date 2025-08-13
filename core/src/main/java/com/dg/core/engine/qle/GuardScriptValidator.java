@@ -13,6 +13,11 @@ import com.dg.domain.enums.RuleEngineEnum;
 public class GuardScriptValidator extends BaseValidator {
 
     /**
+     * 熔断脚本执行器
+     */
+    private static final GuardScriptExecutor GUARD_SCRIPT_EXECUTOR = GuardScriptExecutor.init();
+
+    /**
      * 验证
      *
      * @param script  执行脚本
@@ -21,7 +26,7 @@ public class GuardScriptValidator extends BaseValidator {
      */
     @Override
     protected Boolean validate(String script, ValidationContext context) {
-        return GuardScriptExecutor.execute(script, context);
+        return GUARD_SCRIPT_EXECUTOR.execute(script, context);
     }
 
     /**

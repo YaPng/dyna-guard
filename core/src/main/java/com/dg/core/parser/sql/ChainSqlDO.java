@@ -58,6 +58,16 @@ public class ChainSqlDO {
     private String script;
 
     /**
+     * 熔断计数器过期时间，默认10秒
+     */
+    private Long guardExpire;
+
+    /**
+     * 熔断计数器阈值，默认100
+     */
+    private Long guardThreshold;
+
+    /**
      * 转换为流程节点
      *
      * @return 节点
@@ -142,5 +152,21 @@ public class ChainSqlDO {
 
     public void setFastFail(Boolean fastFail) {
         this.fastFail = fastFail;
+    }
+
+    public Long getGuardExpire() {
+        return guardExpire;
+    }
+
+    public void setGuardExpire(Long guardExpire) {
+        this.guardExpire = guardExpire;
+    }
+
+    public Long getGuardThreshold() {
+        return guardThreshold;
+    }
+
+    public void setGuardThreshold(Long guardThreshold) {
+        this.guardThreshold = guardThreshold;
     }
 }

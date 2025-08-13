@@ -2,8 +2,8 @@ package com.dg.core.engine;
 
 import com.dg.domain.ValidationContext;
 import com.dg.domain.enums.RuleEngineEnum;
-import com.dg.domain.exception.DynamicValidationException;
 import com.dg.domain.exception.ResultTypeIllegalException;
+import com.dg.domain.exception.ValidationChainEngineException;
 
 import javax.script.Bindings;
 import javax.script.ScriptEngine;
@@ -43,7 +43,7 @@ public class JavaScriptValidator extends BaseValidator {
             // 执行 JavaScript 表达式
             result = engine.eval(script, bindings);
         } catch (Exception e) {
-            throw new DynamicValidationException("1", "");
+            throw new ValidationChainEngineException("js execute exception : " + e.getMessage(), e);
         }
         // 验证结果类型
         if (!(result instanceof Boolean)) {

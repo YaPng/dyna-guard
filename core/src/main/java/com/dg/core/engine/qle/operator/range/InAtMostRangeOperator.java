@@ -20,7 +20,6 @@ public class InAtMostRangeOperator extends BaseRangeOperator {
         Comparable<?> critical = convertToComparable(list[0]);
         Comparable<?> target = convertToComparable(list[1]);
         Range<Comparable<?>> range = Range.atMost(critical);
-        Range.lessThan()
         return range.contains(target);
     }
 }

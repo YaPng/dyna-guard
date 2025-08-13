@@ -1,5 +1,6 @@
 package com.dg.core.engine.qle.operator;
 
+import com.dg.domain.exception.ValidationChainEngineException;
 import com.ql.util.express.Operator;
 
 /**
@@ -22,7 +23,7 @@ public abstract class BaseOperator extends Operator {
         try {
             return execute(list);
         } catch (Exception e) {
-
+            throw new ValidationChainEngineException("qle execute exception : " + e.getMessage(), e);
         }
     }
 

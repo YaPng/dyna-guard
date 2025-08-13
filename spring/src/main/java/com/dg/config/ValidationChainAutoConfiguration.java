@@ -3,11 +3,11 @@ package com.dg.config;
 import com.dg.ValidationChainInit;
 import com.dg.ValidationMethodInterceptor;
 import com.dg.core.chain.ValidationChainManager;
+import com.dg.core.guard.CounterGuardManager;
 import com.dg.domain.config.ValidationChainConfig;
 import org.springframework.aop.framework.autoproxy.BeanNameAutoProxyCreator;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -22,12 +22,27 @@ import org.springframework.context.annotation.Configuration;
 @ConditionalOnBean(ValidationChainConfig.class)
 public class ValidationChainAutoConfiguration {
 
+    /**
+     * 创建验证流程管理器
+     *
+     * @param validationChainConfig 验证配置
+     * @return ValidationChainManager
+     */
     @Bean
-    @ConditionalOnMissingBean
     public ValidationChainManager validationChainManager(ValidationChainConfig validationChainConfig) {
         ValidationChainManager manager = ValidationChainManager.getInstance();
         manager.setConfig(validationChainConfig);
         return manager;
+    }
+
+    /**
+     * 创建计数器管理器
+     *
+     * @return CounterGuardManager
+     */
+    @Bean
+    public CounterGuardManager counterGuardManager() {
+        return CounterGuardManager.getInstance();
     }
 
     /**
@@ -60,12 +75,14 @@ public class ValidationChainAutoConfiguration {
      * 初始化验证流程
      *
      * @param validationChainManager 验证流程管理器
+     * @param counterGuardManager    熔断管理器
      * @return ValidationChainInit
      */
     @Bean
-    public ValidationChainInit validationChainInit(ValidationChainManager validationChainManager) {
+    public ValidationChainInit validationChainInit(ValidationChainManager validationChainManager, CounterGuardManager counterGuardManager) {
         ValidationChainInit init = new ValidationChainInit();
         init.setValidationChainManager(validationChainManager);
+        init.setCounterGuardManager(counterGuardManager);
         return init;
     }
 }

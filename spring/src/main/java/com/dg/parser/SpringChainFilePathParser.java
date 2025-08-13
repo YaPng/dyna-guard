@@ -1,6 +1,8 @@
 package com.dg.parser;
 
 import com.dg.core.path.ChainFilePathParser;
+import com.dg.domain.enums.FreeMarkTypeEnum;
+import com.dg.domain.exception.ValidationChainParserException;
 import com.dg.utils.FileUtils;
 import com.google.common.collect.Lists;
 import org.springframework.core.io.Resource;
@@ -51,8 +53,7 @@ public class SpringChainFilePathParser implements ChainFilePathParser {
                         result.add(resource.getURL().toString());
                     }
                 } catch (IOException e) {
-                    // TODO
-                    throw new RuntimeException(e);
+                    throw new ValidationChainParserException("path parse exception : " + e.getMessage(), e);
                 }
             }
         }
@@ -66,6 +67,6 @@ public class SpringChainFilePathParser implements ChainFilePathParser {
      */
     @Override
     public String getParserName() {
-        return "spring";
+        return FreeMarkTypeEnum.SPRING.getType();
     }
 }
